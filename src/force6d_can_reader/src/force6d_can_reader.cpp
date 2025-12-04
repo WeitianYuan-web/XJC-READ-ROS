@@ -1,19 +1,19 @@
-#include "xjc_can_reader/xjc_can_reader.h"
+#include "force6d_can_reader/force6d_can_reader.h"
 #include <iostream>
 #include <cerrno>
 #include <fcntl.h>
 
-namespace xjc_can_reader {
+namespace force6d_can_reader {
 
-XJCCANReader::XJCCANReader(const std::string& can_interface) 
+Force6dCANReader::Force6dCANReader(const std::string& can_interface) 
     : can_interface_(can_interface), socket_fd_(-1) {
 }
 
-XJCCANReader::~XJCCANReader() {
+Force6dCANReader::~Force6dCANReader() {
     close();
 }
 
-bool XJCCANReader::initialize() {
+bool Force6dCANReader::initialize() {
     // Create socket
     socket_fd_ = socket(PF_CAN, SOCK_RAW, CAN_RAW);
     if (socket_fd_ < 0) {
@@ -44,7 +44,7 @@ bool XJCCANReader::initialize() {
     
     // Set CAN filter to only receive frames with ID 0x71
     struct can_filter filter;
-    filter.can_id = XJC_CAN_ID;
+    filter.can_id = FORCE6D_CAN_ID;
     filter.can_mask = CAN_SFF_MASK;  // Standard frame format mask
     
     if (setsockopt(socket_fd_, SOL_CAN_RAW, CAN_RAW_FILTER, &filter, sizeof(filter)) < 0) {
@@ -70,11 +70,11 @@ bool XJCCANReader::initialize() {
     return true;
 }
 
-int16_t XJCCANReader::parseInt16LittleEndian(const uint8_t* data, int offset) {
+int16_t Force6dCANReader::parseInt16LittleEndian(const uint8_t* data, int offset) {
     return static_cast<int16_t>(data[offset] | (data[offset + 1] << 8));
 }
 
-void XJCCANReader::parseForceFrame(const uint8_t* data, ForceTorqueData& result) {
+void Force6dCANReader::parseForceFrame(const uint8_t* data, ForceTorqueData& result) {
     // Data format: [0x01, Fx低字节, Fx高字节, Fy低字节, Fy高字节, Fz低字节, Fz高字节]
     result.fx = parseInt16LittleEndian(data, 1) / 100.0;
     result.fy = parseInt16LittleEndian(data, 3) / 100.0;
@@ -82,7 +82,7 @@ void XJCCANReader::parseForceFrame(const uint8_t* data, ForceTorqueData& result)
     result.force_valid = true;
 }
 
-void XJCCANReader::parseTorqueFrame(const uint8_t* data, ForceTorqueData& result) {
+void Force6dCANReader::parseTorqueFrame(const uint8_t* data, ForceTorqueData& result) {
     // Data format: [0x02, Mx低字节, Mx高字节, My低字节, My高字节, Mz低字节, Mz高字节]
     result.mx = parseInt16LittleEndian(data, 1) / 100.0;
     result.my = parseInt16LittleEndian(data, 3) / 100.0;
@@ -90,7 +90,7 @@ void XJCCANReader::parseTorqueFrame(const uint8_t* data, ForceTorqueData& result
     result.torque_valid = true;
 }
 
-bool XJCCANReader::readCANFrame(ForceTorqueData& data) {
+bool Force6dCANReader::readCANFrame(ForceTorqueData& data) {
     if (socket_fd_ < 0) {
         return false;
     }
@@ -111,7 +111,7 @@ bool XJCCANReader::readCANFrame(ForceTorqueData& data) {
     }
     
     // Check CAN ID
-    if ((frame.can_id & CAN_SFF_MASK) != XJC_CAN_ID) {
+    if ((frame.can_id & CAN_SFF_MASK) != FORCE6D_CAN_ID) {
         return false;
     }
     
@@ -135,12 +135,12 @@ bool XJCCANReader::readCANFrame(ForceTorqueData& data) {
     }
 }
 
-void XJCCANReader::close() {
+void Force6dCANReader::close() {
     if (socket_fd_ >= 0) {
         ::close(socket_fd_);
         socket_fd_ = -1;
     }
 }
 
-} // namespace xjc_can_reader
+} // namespace force6d_can_reader
 

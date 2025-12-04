@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <package format="2">
-  <name>xjc_can_reader</name>
+  <name>force6d_can_reader</name>
   <version>1.0.0</version>
-  <description>XJC sensor CAN data reader package for ROS Noetic</description>
+  <description>force6d sensor CAN data reader package for ROS Noetic</description>
 
   <maintainer email="user@example.com">User</maintainer>
   <license>MIT</license>

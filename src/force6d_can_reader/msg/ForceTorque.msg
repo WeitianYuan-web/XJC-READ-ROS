@@ -1,4 +1,4 @@
-# XJC Sensor Force and Torque Data
+# force6d Sensor Force and Torque Data
 # Header timestamp
 std_msgs/Header header
 

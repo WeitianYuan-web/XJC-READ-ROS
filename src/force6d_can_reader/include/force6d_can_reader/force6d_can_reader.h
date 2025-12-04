@@ -1,5 +1,5 @@
-#ifndef XJC_CAN_READER_H
-#define XJC_CAN_READER_H
+#ifndef FORCE6D_CAN_READER_H
+#define FORCE6D_CAN_READER_H
 
 #include <string>
 #include <linux/can.h>
@@ -11,7 +11,7 @@
 #include <cstring>
 #include <cstdint>
 
-namespace xjc_can_reader {
+namespace force6d_can_reader {
 
 struct ForceTorqueData {
     double fx, fy, fz;  // Force (N)
@@ -23,10 +23,10 @@ struct ForceTorqueData {
                         force_valid(false), torque_valid(false) {}
 };
 
-class XJCCANReader {
+class Force6dCANReader {
 public:
-    XJCCANReader(const std::string& can_interface = "can0");
-    ~XJCCANReader();
+    Force6dCANReader(const std::string& can_interface = "can0");
+    ~Force6dCANReader();
     
     bool initialize();
     bool readCANFrame(ForceTorqueData& data);
@@ -35,7 +35,7 @@ public:
 private:
     std::string can_interface_;
     int socket_fd_;
-    static const uint32_t XJC_CAN_ID = 0x71;
+    static const uint32_t FORCE6D_CAN_ID = 0x71;  // force6d CAN ID
     static const uint8_t FORCE_FRAME_HEADER = 0x01;
     static const uint8_t TORQUE_FRAME_HEADER = 0x02;
     
@@ -44,7 +44,7 @@ private:
     void parseTorqueFrame(const uint8_t* data, ForceTorqueData& result);
 };
 
-} // namespace xjc_can_reader
+} // namespace force6d_can_reader
 
-#endif // XJC_CAN_READER_H
+#endif // FORCE6D_CAN_READER_H
 

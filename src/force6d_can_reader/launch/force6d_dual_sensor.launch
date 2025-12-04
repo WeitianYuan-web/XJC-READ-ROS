@@ -1,0 +1,33 @@
+<launch>
+    <!-- Dual sensor configuration -->
+    <!-- Sensor 1 -->
+    <arg name="can_interface_1" default="can0" />
+    <arg name="topic_name_1" default="force6d_force_torque_1" />
+    <arg name="frame_id_1" default="force6d_sensor_1" />
+    
+    <!-- Sensor 2 -->
+    <arg name="can_interface_2" default="can1" />
+    <arg name="topic_name_2" default="force6d_force_torque_2" />
+    <arg name="frame_id_2" default="force6d_sensor_2" />
+    
+    <!-- Publish rate (Hz) -->
+    <arg name="publish_rate" default="100.0" />
+    
+    <!-- force6d CAN Reader Node -->
+    <node name="force6d_can_reader_node" pkg="force6d_can_reader" type="force6d_can_reader_node" output="screen">
+        <param name="sensor_count" value="2" />
+        
+        <!-- Sensor 1 configuration -->
+        <param name="sensor1/can_interface" value="$(arg can_interface_1)" />
+        <param name="sensor1/topic_name" value="$(arg topic_name_1)" />
+        <param name="sensor1/frame_id" value="$(arg frame_id_1)" />
+        
+        <!-- Sensor 2 configuration -->
+        <param name="sensor2/can_interface" value="$(arg can_interface_2)" />
+        <param name="sensor2/topic_name" value="$(arg topic_name_2)" />
+        <param name="sensor2/frame_id" value="$(arg frame_id_2)" />
+        
+        <param name="publish_rate" value="$(arg publish_rate)" />
+    </node>
+</launch>
+
